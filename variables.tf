@@ -37,11 +37,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.network_manager_management_group_connections : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.network_manager_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_management_group_connections : (
         v.description == null || (length(v.description) > 0)
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
